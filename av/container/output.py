@@ -20,9 +20,11 @@ def close_output(self: OutputContainer):
         # segmentation fault. Therefore no matter whether it succeeds or not
         # we must absolutely set self._done.
         try:
+            print("Writing trailer, ptr.pb:", cython.cast(cython.Py_ssize_t, self.ptr.pb))
             self.err_check(lib.av_write_trailer(self.ptr))
         finally:
             if self.file is None and not (self.ptr.oformat.flags & lib.AVFMT_NOFILE):
+                print("Closing AVIOContext, ptr.pb:", cython.cast(cython.Py_ssize_t, self.ptr.pb))
                 lib.avio_closep(cython.address(self.ptr.pb))
             self._done = True
 

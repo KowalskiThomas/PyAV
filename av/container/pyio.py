@@ -74,15 +74,19 @@ class PyIOFile:
         self.iocontext.max_packet_size = buffer_size
 
     def __dealloc__(self):
-        with cython.nogil:
-            # FFmpeg will not release custom input, so it's up to us to free it.
-            # Do not touch our original buffer as it may have been freed and replaced.
-            if self.iocontext:
+        # FFmpeg will not release custom input, so it's up to us to free it.
+        # Do not touch our original buffer as it may have been freed and replaced.
+        if self.iocontext:
+            print("Freeing iocontext->buffer (value):", cython.cast(cython.Py_ssize_t, self.iocontext.buffer))
+            print("then freeing iocontext (value):", cython.cast(cython.Py_ssize_t, self.iocontext))
+            with cython.nogil:
                 lib.av_freep(cython.address(self.iocontext.buffer))
                 lib.av_freep(cython.address(self.iocontext))
 
-            # We likely errored badly if we got here, and so we are still responsible.
-            else:
+        # We likely errored badly if we got here, and so we are still responsible.
+        else:
+            print("Freeing buffer (value):", cython.cast(cython.Py_ssize_t, self.buffer))
+            with cython.nogil:
                 lib.av_freep(cython.address(self.buffer))
 
 
